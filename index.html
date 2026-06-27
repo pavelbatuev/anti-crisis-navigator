@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Антикризисный навигатор руководителя</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.3);
+        }
+
+        header h1 { font-size: 2.2rem; margin-bottom: 10px; }
+        header p { font-size: 1.1rem; opacity: 0.9; }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .checklist-item:hover { background: #f8fafc; }
+        .checklist-item:last-child { border-bottom: none; }
+        .checklist-item input { margin-right: 15px; width: 20px; height: 20px; cursor: pointer; accent-color: var(--primary); }
+        .checklist-item label { cursor: pointer; flex: 1; font-size: 1.05rem; }
+        .checklist-item.checked label { text-decoration: line-through; color: var(--text-light); }
+
+        .progress-bar-container {
+            margin-top: 20px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--success);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 99px;
+        }
+        .progress-text { text-align: right; font-size: 0.9rem; color: var(--text-light); margin-top: 8px; }
+
+        .accordion-item { border-bottom: 1px solid #e2e8f0; }
+        .accordion-item:last-child { border-bottom: none; }
+        .accordion-header {
+            padding: 16px 0;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+        }
+        .accordion-header:hover { color: var(--primary); }
+        .accordion-icon { transition: transform 0.3s; font-size: 1.5rem; }
+        .accordion-item.active .accordion-icon { transform: rotate(45deg); }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            color: var(--text-light);
+        }
+        .accordion-item.active .accordion-content {
+            max-height: 300px;
+            padding-bottom: 16px;
+        }
+        .accordion-content ul { padding-left: 20px; }
+        .accordion-content li { margin-bottom: 8px; }
+
+        .sos-section { text-align: center; }
+        .sos-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px 0 rgba(239, 68, 68, 0.4);
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+        .sos-btn:active { transform: scale(0.95); }
+        .sos-btn:hover { box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6); }
+
+        .sos-message {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fef2f2;
+            border-left: 4px solid var(--danger);
+            border-radius: 8px;
+            text-align: left;
+            display: none;
+            animation: fadeIn 0.4s;
+        }
+        .sos-message.show { display: block; }
+        .sos-message h3 { color: var(--danger); margin-bottom: 10px; }
+        .sos-message ol { padding-left: 20px; }
+        .sos-message li { margin-bottom: 8px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        footer { text-align: center; margin-top: 40px; color: var(--text-light); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>🧭 Антикризисный навигатор</h1>
+        <p>Инструмент выживания и сохранения ясности ума для руководителя</p>
+    </header>
+
+    <div class="card">
+        <h2>📋 Экспресс-аудит устойчивости</h2>
+        <div id="checklist">
+            <div class="checklist-item">
+                <input type="checkbox" id="c1">
+                <label for="c1">Я знаю, на сколько месяцев нам хватит cash flow при нулевых продажах.</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="c2">
+                <label for="c2">Команда честно информирована о ситуации (без паники, но без иллюзий).</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="c3">
+                <label for="c3">Я отсек(ла) все неэффективные и убыточные проекты/расходы.</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="c4">
+                <label for="c4">У меня есть план общения с ключевыми клиентами/партнерами на неделю.</label>
+            </div>
+            <div class="checklist-item">
+                <input type="checkbox" id="c5">
+                <label for="c5">Я сплю не менее 6-7 часов и нашел(ла) способ сбрасывать стресс.</label>
+            </div>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="progress-text" id="progressText">0 из 5 выполнено</div>
+    </div>
+
+    <div class="card">
+        <h2>💡 4 столпа выживания</h2>
+        <div class="accordion">
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <span>💰 1. Финансы и Cash Flow</span>
+                    <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><b>Правило 100 дней:</b> Составьте финплан на 100 дней в трех сценариях (пессимистичный, реалистичный, оптимистичный).</li>
+                        <li><b>Заморозка:</b> Остановите все траты, которые не приносят деньги или не удерживают клиентов прямо сейчас.</li>
+                        <li><b>Переговоры:</b> Идите к поставщикам и арендодателям первыми. Просите отсрочку, а не скидку.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <span>👥 2. Команда и Коммуникация</span>
+                    <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><b>Вакуум заполняется слухами:</b> Говорите с командой чаще, чем вам кажется нужным. Даже если новостей нет, скажите: "Новостей нет, мы анализируем, я вернусь с апдейтом в пятницу".</li>
+                        <li><b>Фокус на ядре:</b> Выделите 20% сотрудников, которые генерируют 80% результата. Сфокусируйте внимание на них.</li>
+                        <li><b>Эмоциональный контейнирование:</b> Вы не обязаны быть роботом. Признайте сложность, но покажите путь.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <span>🎯 3. Фокус и Приоритеты</span>
+                    <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><b>Метод "Стоп-лист":</b> Напишите список из 10 дел. Вычеркните 7. В кризис важно не то, что вы делаете, а то, что вы перестали делать.</li>
+                        <li><b>Микро-шаги:</b> Не пытайтесь решить весь кризис за день. Ставьте цели на 24 часа.</li>
+                        <li><b>Клиент в центре:</b> Спросите клиентов, что им нужно именно сейчас. Их боли могли измениться.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="accordion-item">
+                <div class="accordion-header">
+                    <span>🔋 4. Личный ресурс</span>
+                    <span class="accordion-icon">+</span>
+                </div>
+                <div class="accordion-content">
+                    <ul>
+                        <li><b>Кислородная маска:</b> Если вы выгорите, компания рухнет. Сон и еда — это не награда, а рабочие инструменты.</li>
+                        <li><b>Информационная диета:</b> Ограничьте чтение новостей до 15 минут в день. Постоянный дофаминовый стресс убивает когнитивные способности.</li>
+                        <li><b>Право на ошибку:</b> В кризис 80% решений будут непопулярными или неверными. Это нормально. Принимайте решения и корректируйте курс.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card sos-section">
+        <h2 style="justify-content: center;">🚨 Накрывает паника?</h2>
+        <p style="margin-bottom: 20px; color: var(--text-light);">Нажмите кнопку, чтобы вернуться в состояние, из которого можно принимать решения.</p>
+        <button class="sos-btn" id="sosBtn">SOS: Вернуть ясность</button>
+        <div class="sos-message" id="sosMessage">
+            <h3>Техника заземления "5-4-3-2-1" и факты</h3>
+            <ol>
+                <li><b>Физика:</b> Прямо сейчас выпейте стакан холодной воды. Умойтесь.</li>
+                <li><b>Разделение:</b> Возьмите лист бумаги. Разделите его на две колонки: "Факты" (то, что можно проверить) и "Эмоции/Страхи" (то, что рисует мозг).</li>
+                <li><b>Действие:</b> Выберите из "Фактов" одну самую маленькую задачу, которую можно сделать за 15 минут. Сделайте её.</li>
+                <li><b>Мантра:</b> "Я не обязан видеть всю лестницу. Мне нужно сделать только следующий шаг".</li>
+            </ol>
+        </div>
+    </div>
+
+    <footer>
+        <p>Прототип приложения. Создано для поддержки руководителей в турбулентные времена.</p>
+    </footer>
+</div>
+
+<script>
+    const checkboxes = document.querySelectorAll('.checklist-item input');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    function updateProgress() {
+        const checked = document.querySelectorAll('.checklist-item input:checked').length;
+        const total = checkboxes.length;
+        const percent = (checked / total) * 100;
+
+        progressBar.style.width = percent + '%';
+        progressText.textContent = `${checked} из ${total} выполнено`;
+
+        checkboxes.forEach(cb => {
+            const item = cb.closest('.checklist-item');
+            if (cb.checked) {
+                item.classList.add('checked');
+            } else {
+                item.classList.remove('checked');
+            }
+        });
+    }
+
+    checkboxes.forEach(cb => cb.addEventListener('change', updateProgress));
+
+    const accordionHeaders = document.querySelectorAll('.accordion-header');
+    accordionHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+            const item = header.parentElement;
+            const isActive = item.classList.contains('active');
+            document.querySelectorAll('.accordion-item').forEach(i => i.classList.remove('active'));
+            if (!isActive) {
+                item.classList.add('active');
+            }
+        });
+    });
+
+    const sosBtn = document.getElementById('sosBtn');
+    const sosMessage = document.getElementById('sosMessage');
+
+    sosBtn.addEventListener('click', () => {
+        sosMessage.classList.toggle('show');
+        if (sosMessage.classList.contains('show')) {
+            sosMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+</script>
+</body>
+</html>
